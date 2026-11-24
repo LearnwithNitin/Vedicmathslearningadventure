@@ -1,0 +1,199 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LearnwithNitin – Vedic Maths Learning Adventure</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF6E9;--card:#fff;--ink:#14213D;--mut:#5b6580;--gold:#F5B82E;--gold2:#FFEFC2;--ok:#1f9d63;--line:#e8dfc8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1730;--card:#17234a;--ink:#f6efdc;--mut:#aab3cc;--gold2:#3b3a2c;--line:#2b3a6b;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.55 Nunito,system-ui,sans-serif}
+.w{max-width:860px;margin:0 auto;padding:14px}.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px}.brand span{color:var(--gold)}h1,h2,h3{margin:.3em 0}.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 3px 0 var(--line)}
+button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:12px 20px;cursor:pointer;background:var(--gold);color:#14213D;min-height:48px;margin:4px 4px 4px 0}
+button.s{background:transparent;border:2px solid var(--line);color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.opts button{background:var(--card);border:2px solid var(--line);color:var(--ink);margin:0}.opts button.sel{border-color:var(--gold);background:var(--gold2)}
+input{font:inherit;font-size:22px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%;margin:8px 0}
+.pb{height:14px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.pb i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.node{display:flex;gap:14px;align-items:center}.ic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--gold2);flex:none}
+.chip{display:inline-block;font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--line);color:var(--ink)}
+.chip.mastered{background:var(--ok);color:#fff}.chip.progress{background:var(--gold);color:#14213D}.chip.available{background:#cfe3ff;color:#14213D}.locked{opacity:.6}
+.stages{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.stages button{padding:8px 12px;min-height:40px;font-size:14px;white-space:nowrap;margin:0}
+.ex{background:var(--gold2);border-radius:14px;padding:12px;margin:8px 0}.h{background:var(--gold);color:#14213D;padding:0 6px;border-radius:6px;font-weight:800}
+.fb{padding:12px;border-radius:14px;margin:10px 0;background:var(--gold2)}.fb.ok{background:rgba(31,157,99,.2)}.fb.no{background:rgba(217,83,79,.18)}
+.big{font-size:24px;font-weight:800}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.stats div{background:var(--gold2);border-radius:14px;padding:10px;text-align:center}.stats b{display:block;font-size:22px}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:20px}.mo .card{max-width:420px}
+</style></head><body><div id="app"></div>
+<script>
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,S=String,sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a},pad=(n,l)=>S(n).padStart(l,'0'),E=s=>S(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function MC(q,ans,c,o){ans=S(ans);const s=[];c.map(S).forEach(x=>{if(x!==ans&&!s.includes(x)&&!/NaN|^-/.test(x))s.push(x)});let k=1;while(s.length<3&&k<40){const x=S(+ans+(k%2?1:-1)*R(1,3)*10**((k>>1)%2));if(x!==ans&&!s.includes(x)&&+x>=0)s.push(x);k++}return{...o,q,ans,opts:sh([ans,...s.slice(0,3)])}}
+const NUM=(q,ans,o)=>({...o,q,ans:S(ans)}),PK=(q,ans,opts,o)=>({...o,q,ans,opts:sh(opts)}),calc=(stem,ans,o)=>NUM(stem+' = ?',ans,{...o,stem});
+/* ===== QUESTION GENERATORS (one per level: G[level](difficulty 0-2, grade 4-6, kind)) ===== */
+const G={};
+G[1]=(d,g,k)=>{const[lo,hi]=[[1,5],[3,9],g==4?[6,9]:g==5?[7,12]:[8,15]][d],t=R(lo,hi),n=t*10+5,m=t*(t+1),a=S(m)+'25',
+o={hint:`Cover the 5. You see ${t}. Multiply ${t} × ${t+1} (the next number), then attach 25.`,expl:`${t} × ${t+1} = ${m}, then attach 25 → ${a}.`,mist:{[S(t*t)+'25']:`you multiplied ${t} by itself instead of by the next number (${t+1})`,[S(m)]:'you forgot to attach 25 at the end'},tag:'squares ending in 5'};
+if(k=='method')return MC(`For ${n}², we multiply ${t} by which number?`,t+1,[t,t-1,t+2,5],o);
+if(k=='missing')return NUM(`${n}² = ____25. What is the missing first part?`,m,o);
+return calc(`${n}²`,a,o)};
+G[2]=(d,g,k)=>{const m=[2,g==4?2:3,g==4?3:g==5?3:4][d],B=10**m;let n;do{n=R(10**(m-1),9*10**(m-1)-1)}while(n%10==0);
+const ds=S(n).split('').map(Number),ps=ds.map((x,i)=>i<m-1?9-x:10-x),a=B-n,bad=S(+ds.map(x=>9-x).join('')),
+o={hint:'Subtract every digit from 9, but subtract the LAST digit from 10.',expl:ds.map((x,i)=>`${i<m-1?9:10} − ${x} = ${ps[i]}`).join(', ')+` → ${a}.`,mist:{[bad]:'the last digit must be subtracted from 10, not from 9'},tag:'subtracting from powers of 10'};
+if(k=='method')return MC(`Which is the correct answer for ${B} − ${n}?`,a,[+bad,a+10,a-10,+S(a).split('').reverse().join('')],o);
+if(k=='missing'){const j=R(0,m-1);return NUM(`${B} − ${n} = ${ps.map((x,q)=>q==j?'?':x).join('')}. Which digit does ? stand for?`,ps[j],o)}
+return calc(`${B} − ${n}`,a,o)};
+G[3]=(d,g,k)=>{let B,a,b,da,db,r;const cal=k=='calc';
+do{if(d==0){B=10;const u=g>4&&R(0,1);[a,b]=u?[R(11,13),R(11,13)]:[R(6,9),R(6,9)]}
+else if(d==1){if(g==4){B=10;[a,b]=[R(6,9),R(6,9)]}else{B=100;const u=R(0,1);[a,b]=u?[R(101,109),R(101,109)]:[R(91,99),R(91,99)]}}
+else{B=g==6&&R(0,2)==0?1000:100;if(g==4)[a,b]=[R(91,99),R(91,99)];else if(g==5){const u=R(0,1);[a,b]=u?[R(101,115),R(101,115)]:[R(85,99),R(85,99)]}else[a,b]=[B+R(-12,12),B+R(-12,12)]}
+da=a-B;db=b-B;r=da*db}while(!da||!db||(!cal&&(r<0||r>=B)));
+const L=a+db,ans=a*b,ln=S(B).length-1,sd=x=>(x>0?'+':'')+x,
+o={hint:`Find how far each number is from ${B}. Cross-add one number and the other's deviation for the left part. Multiply the deviations for the right part.`,
+expl:`Base ${B}: ${a} is ${sd(da)}, ${b} is ${sd(db)}. Left: ${a} ${db>0?'+':'−'} ${Math.abs(db)} = ${L}. Right: ${da} × ${db} = ${r}. `+(r>=0&&r<B?`Use ${ln} digit${ln>1?'s':''} for the right part: ${pad(r,ln)} → ${L}${pad(r,ln)}.`:`Combine: ${L} × ${B} ${r<0?'−':'+'} ${Math.abs(r)} = ${ans}.`),
+mist:r>=0&&r<B/10?{[S(L)+r]:'you forgot to pad the right-hand part with a zero'}:{},tag:'multiplying near a base'};
+if(k=='method')return PK(`Which base is the best to use for ${a} × ${b}?`,S(B),['10','100','1000','50'],o);
+if(k=='missing')return R(0,1)?NUM(`${a} × ${b} (base ${B}): the left part is ${a} ${db>0?'+':'−'} ${Math.abs(db)}. What is it?`,L,o):NUM(`${a} × ${b} (base ${B}): the right part is ${da} × ${db}. Write it using ${ln} digit${ln>1?'s':''}.`,pad(r,ln),o);
+return calc(`${a} × ${b}`,ans,o)};
+G[4]=(d,g,k)=>{let p,q,r,s,L,M,Rt;const[lo,hi]=[[1,3],g==4?[1,4]:[1,5],g==4?[3,9]:[2,9]][d];
+do{[p,q,r,s]=[R(lo,hi),R(lo,hi),R(lo,hi),R(lo,hi)];L=p*r;M=p*s+q*r;Rt=q*s}while((d==0&&(M>9||Rt>9))||(k=='method'&&new Set([`${p}×${s} + ${q}×${r}`,`${p}×${r} + ${q}×${s}`,`${p}×${q} + ${r}×${s}`]).size<3));
+const a=10*p+q,b=10*r+s,r0=Rt%10,c1=(Rt-r0)/10,m1=M+c1,r1=m1%10,c2=(m1-r1)/10,l=L+c2,ans=a*b,
+o={hint:`Three steps: left = ${p}×${r}; middle = ${p}×${s} + ${q}×${r}; right = ${q}×${s}. Then carry any tens to the left.`,expl:`Left ${p}×${r} = ${L}. Middle ${p}×${s} + ${q}×${r} = ${M}. Right ${q}×${s} = ${Rt}. `+(c1||c2?`Right: write ${r0}, carry ${c1}. Middle: ${M}+${c1} = ${m1}, write ${r1}, carry ${c2}. Left: ${L}+${c2} = ${l}. `:'')+`Answer ${ans}.`,mist:S(L)+S(M)+S(Rt)!=S(ans)?{[S(L)+S(M)+S(Rt)]:'you did not carry the tens to the left'}:{},tag:'vertical and crosswise'};
+if(k=='method')return PK(`When multiplying ${a} × ${b}, which is the crosswise step?`,`${p}×${s} + ${q}×${r}`,[`${p}×${s} + ${q}×${r}`,`${p}×${r} + ${q}×${s}`,`${p}×${q} + ${r}×${s}`,`${p} + ${q} + ${r} + ${s}`],o);
+if(k=='missing')return NUM(`${a} × ${b}: the three parts are ${L} | ? | ${Rt} (before carrying). What is the middle (crosswise) number?`,M,o);
+return calc(`${a} × ${b}`,ans,o)};
+G[5]=(d,g,k)=>{let B,m;const sg=R(0,1)?1:-1;
+if(d==0||(d==1&&g==4)){B=10;m=R(1,3)}else if(d==1){B=100;m=R(1,6)}else if(g==4){B=100;m=R(1,5)}else if(g==5){B=100;m=R(1,9)}else{B=R(0,1)?100:1000;m=R(1,9)}
+const dv=sg*m,n=B+dv,L=n+dv,ln=S(B).length-1,rp=pad(m*m,ln),a=S(L)+rp,w=dv<0?'below':'above',
+o={hint:`${n} is ${m} ${w} ${B}. ${dv<0?'Subtract':'Add'} ${m} ${dv<0?'from':'to'} ${n} for the left part. Square ${m} for the right part, using ${ln} digit${ln>1?'s':''}.`,expl:`${n} is ${m} ${w} ${B}. Left: ${n} ${dv<0?'−':'+'} ${m} = ${L}. Right: ${m}² = ${m*m} → ${rp}. Answer ${a}.`,
+mist:Object.assign({[S(B)+rp]:'you moved the wrong way: subtract a deficiency, add an excess'},S(m*m).length<ln?{[S(L)+S(m*m)]:'you forgot to pad the right part with zeros'}:{}),tag:'squares near a base'};
+if(k=='method')return MC(`What is the left-hand part of ${n}²? (Use the ${dv<0?'deficiency':'excess'} of ${m}.)`,L,[B,L+1,L-1,n],o);
+if(k=='missing')return NUM(`${n}²: the right-hand part is ${m}². Write it using ${ln} digit${ln>1?'s':''}.`,rp,o);
+return calc(`${n}²`,a,o)};
+function spot(i,d,g){const cs=[],ks=new Set();let t=0;while(cs.length<3&&t++<60){const c=G[i](d,g,'calc');if(!ks.has(c.stem)){ks.add(c.stem);cs.push(c)}}
+const bi=R(0,cs.length-1),bd=cs[bi],bv=Object.keys(bd.mist||{}).find(x=>x!==bd.ans&&/^\d+$/.test(x))||S(+bd.ans+10),sts=cs.map((c,j)=>`${c.stem} = ${j==bi?bv:c.ans}`);
+return PK('Which calculation is NOT correct?',sts[bi],sts,{hint:'Check each one with the trick. Which does not match?',expl:`${bd.stem} should be ${bd.ans}. ${bd.expl}`,tag:bd.tag})}
+const Q=(i,d,g,k)=>{const q=k=='spot'?spot(i,d,g):G[i](d,g,k);q.lv=i;q.kind=k;return q};
+/* ===== LESSON DATA (add a new level by adding one object here + one generator above) ===== */
+const LV=[
+{n:'Ekadhikena Purvena',t:'Squares of numbers ending in 5',ic:'⭐',d:'Can you work out <b>25 × 25</b> in your head in 3 seconds — without long multiplication? Today\'s trick makes it feel like magic!',m:'"Ekadhikena Purvena" means <b>"One more than the one before"</b>.',w:'It finds the square of any number that ends in 5, super fast.',u:'When a number ends in <b>5</b> and you multiply it by itself (15², 35², 85²…).',
+s:['Cover the 5. Look at the digit(s) in front. For 25 it is <b>2</b>.','Multiply it by <b>the next number</b>: 2 × 3 = <b>6</b>.','Write <b>25</b> after it (because 5 × 5 = 25).','Answer: <b>6 | 25 = 625</b>.'],
+y:['A number ending in 5 is "tens + 5". The 25 at the end always comes from 5 × 5, and the front part always comes from (tens) × (next tens).','(10t+5)² = 100t² + 100t + 25 = 100·t(t+1) + 25. So t(t+1) goes in front of 25.'],
+z:'Go slowly with <b>15²</b>. Cover the 5 → you see <b>1</b>. What comes after 1? <b>2</b>. 1 × 2 = 2. Put 25 behind → <b>225</b>. Now <b>25²</b>: cover the 5 → 2; next number 3; 2 × 3 = 6; attach 25 → <b>625</b>. The 25 is ALWAYS at the end!',
+x:[['15²',['Digit before 5: 1','1 × 2 = 2','Attach 25'],'225'],['35²',['Digit before 5: 3','3 × 4 = 12','Attach 25'],'1225'],['45²',['Digit before 5: 4','4 × 5 = 20','Attach 25'],'2025'],['65²',['Digit before 5: 6','6 × 7 = 42','Attach 25'],'4225'],['95²',['Digit before 5: 9','9 × 10 = 90','Attach 25'],'9025']]},
+{n:'Nikhilam Navatashcaramam Dashatah',t:'Subtraction from powers of 10',ic:'🧮',d:'Can you do <b>1000 − 246</b> with no borrowing and no crossing out? Just look at each digit once!',m:'"Nikhilam Navatashcaramam Dashatah" means <b>"All from 9 and the last from 10"</b>.',w:'It subtracts a number from 10, 100, 1000… without any borrowing.',u:'When you subtract from a power of 10 and the number has one digit fewer (37 from 100, 246 from 1000). The last digit should not be 0.',
+s:['Write the number: <b>246</b>.','Subtract <b>every digit except the last from 9</b>: 9−2 = 7, 9−4 = 5.','Subtract the <b>last digit from 10</b>: 10−6 = 4.','Join them: <b>754</b>.'],
+y:['Each pair of digits adds up to 9 (the last pair to 10), so the number and the answer add up exactly to 100, 1000… Check: 246 + 754 = 1000.','1000 − 246 = (999 − 246) + 1. Taking digits from 9 never needs borrowing, and the +1 turns the last 9−6 = 3 into 10−6 = 4.'],
+z:'Think of <b>100 − 37</b> as "how much more to reach 100?" From 3 to 9 is <b>6</b>; from 7 to 10 is <b>3</b>. So the answer is <b>63</b>. Check: 37 + 63 = 100 ✓. Every digit pairs to 9, but the last digit pairs to 10.',
+x:[['100 − 37',['9 − 3 = 6','10 − 7 = 3'],'63'],['1000 − 246',['9 − 2 = 7','9 − 4 = 5','10 − 6 = 4'],'754'],['100 − 48',['9 − 4 = 5','10 − 8 = 2'],'52'],['10000 − 3582',['9 − 3 = 6','9 − 5 = 4','9 − 8 = 1','10 − 2 = 8'],'6418']]},
+{n:'Nikhilam: Multiplication near a base',t:'Multiplying numbers close to 10 or 100',ic:'🎯',d:'What is <b>97 × 96</b>? Both numbers are very close to 100 — can the tiny gaps do the hard work?',m:'Here "Nikhilam" means using an <b>easy base nearby</b> (10, 100 or 1000) to make multiplying simple.',w:'It multiplies numbers close to a base using how far each one is from the base (the <b>deviation</b>).',u:'When both numbers are close to 10, 100 or 1000.',
+s:['Pick the base: 97 and 96 are close to <b>100</b>.','Find the deviations: 97 is <b>−3</b>, 96 is <b>−4</b>.','<b>Cross-adjust</b>: 97 − 4 = <b>93</b> (or 96 − 3). This is the left part.','Multiply the deviations: (−3) × (−4) = <b>12</b>. This is the right part.','The right part needs as many digits as the base has zeros (10 → 1 digit, 100 → 2, 1000 → 3). Pad with 0 if needed.','Join: <b>93 | 12 = 9312</b>.'],
+note:'<b>Special cases:</b> 98 × 97: right part is 2×3 = 6 → write <b>06</b> → 9506. If one number is above and one below the base (104 × 97) the right part is negative: 101 | (−12) → 10100 − 12 = 10088. If the right part has too many digits, carry the extra to the left.',
+y:['(100−3) × (100−4): the gaps 3 and 4 make a small multiplication (3×4 = 12), and one subtraction (97−4) gives the hundreds.','(B+a)(B+b) = B² + B(a+b) + ab = B(B+a+b) + ab. The cross-adjust is B+a+b; the right part is ab (signed deviations).'],
+z:'Try <b>9 × 8</b>, base 10. 9 is 1 below, 8 is 2 below. Cross: 9 − 2 = <b>7</b>. Right: 1 × 2 = <b>2</b>. Answer: <b>72</b> ✓. The base 10 has one zero, so the right part is one digit.',
+x:[['9 × 8',['Base 10: deviations −1 and −2','Cross: 9 − 2 = 7','Right: (−1)(−2) = 2'],'72'],['12 × 13',['Base 10: deviations +2 and +3','Cross: 12 + 3 = 15','Right: 2 × 3 = 6'],'156'],['97 × 96',['Base 100: deviations −3 and −4','Cross: 97 − 4 = 93','Right: 3 × 4 = 12'],'9312'],['98 × 97',['Base 100: deviations −2 and −3','Cross: 98 − 3 = 95','Right: 2 × 3 = 6 → pad to 06'],'9506']]},
+{n:'Urdhva-Tiryagbhyam',t:'Vertical and crosswise multiplication',ic:'✖️',d:'Can you multiply <b>12 × 13</b> using only tiny one-digit steps and one addition?',m:'"Urdhva-Tiryagbhyam" means <b>"Vertically and crosswise"</b>.',w:'It multiplies numbers in three tiny steps, with no big working.',u:'For any two-digit × two-digit multiplication, especially when the numbers are not close to a base.',
+s:['Split into digits: 12 = (1, 2), 13 = (1, 3).','<b>Left — vertical:</b> 1 × 1 = <b>1</b>.','<b>Middle — crosswise:</b> 1 × 3 + 2 × 1 = <b>5</b>.','<b>Right — vertical:</b> 2 × 3 = <b>6</b>.','Join: 1 | 5 | 6 = <b>156</b>.','If a part is 10 or more, write the last digit and <b>carry</b> the rest to the left.'],
+y:['It is the same as splitting 12 × 13 into tens and ones: 100×(1×1) + 10×(1×3 + 2×1) + (2×3). The method just organises the pieces.','(10p+q)(10r+s) = 100·pr + 10·(ps+qr) + qs: vertical, crosswise, vertical.'],
+z:'Try <b>21 × 12</b>. Left: 2 × 1 = <b>2</b>. Middle: 2 × 2 + 1 × 1 = <b>5</b>. Right: 1 × 2 = <b>2</b>. Join → <b>252</b> ✓. Three small steps, no carrying!',
+x:[['12 × 13',['Left: 1×1 = 1','Middle: 1×3 + 2×1 = 5','Right: 2×3 = 6'],'156'],['23 × 14',['Left: 2×1 = 2','Middle: 2×4 + 3×1 = 11','Right: 3×4 = 12','Right: write 2, carry 1. Middle: 11+1 = 12, write 2, carry 1. Left: 2+1 = 3'],'322'],['34 × 25',['Left: 3×2 = 6','Middle: 3×5 + 4×2 = 23','Right: 4×5 = 20','Right: write 0, carry 2. Middle: 23+2 = 25, write 5, carry 2. Left: 6+2 = 8'],'850']]},
+{n:'Yavadunam',t:'Squares of numbers close to a base',ic:'🏛️',d:'What is <b>98²</b>? It is close to 100 — a magic shortcut gives the answer in seconds!',m:'"Yavadunam" means <b>"Whatever the deficiency"</b>: use the gap from the base, twice over.',w:'It squares numbers that are close to 10, 100 or 1000.',u:'When the number is just a little below or above a base.',
+s:['Pick the base: 98 is near <b>100</b>.','Find the deviation: 98 is <b>2 below</b> (deficiency 2). Above the base it is an excess.','<b>Left part:</b> change the number by the gap: 98 − 2 = <b>96</b> (for an excess, add).','<b>Right part:</b> square the gap: 2² = 4, written with 2 digits (base 100) → <b>04</b>.','Join: <b>96 | 04 = 9604</b>.'],
+y:['98² = (100 − 2)². Taking the gap away once leaves 96 hundreds; the gap squared (2×2 = 4) fills the ones.','(B+d)² = B(B+2d) + d² = B(n+d) + d², where n = B+d. Left = n+d, right = d² (padded).'],
+z:'<b>9²</b>, base 10: 9 is 1 below. Left: 9 − 1 = <b>8</b>. Right: 1² = <b>1</b>. Answer <b>81</b> ✓. Try <b>8²</b>: 2 below; 8 − 2 = 6; 2² = 4 → <b>64</b> ✓.',
+x:[['98²',['Base 100, deficiency 2','Left: 98 − 2 = 96','Right: 2² = 4 → 04'],'9604'],['103²',['Base 100, excess 3','Left: 103 + 3 = 106','Right: 3² = 9 → 09'],'10609'],['94²',['Base 100, deficiency 6','Left: 94 − 6 = 88','Right: 6² = 36'],'8836'],['12²',['Base 10, excess 2','Left: 12 + 2 = 14','Right: 2² = 4 (1 digit)'],'144']]}];
+/* ===== STATE ===== */
+const fresh=()=>({name:'',grade:0,diag:null,lv:{},err:{}});
+function load(){try{return JSON.parse(localStorage.getItem('lwn1'))||fresh()}catch(e){return fresh()}}
+function save(){try{localStorage.setItem('lwn1',JSON.stringify(ST))}catch(e){}}
+let ST=load(),ui={scr:'welcome',g:0,nm:''};
+const lv=i=>ST.lv[i]||(ST.lv[i]={stage:0,max:0,att:0,c:0,w:0,h:0,mU:false,best:0,mN:0,mastered:false,rev:{a:0,c:0},re:false});
+const acc=p=>p.att?Math.round(100*p.c/p.att):0,IDS=[1,2,3,4,5];
+function status(i){const p=lv(i);if(p.mastered)return'mastered';if(i>1&&!lv(i-1).mastered)return'locked';return p.max>0||p.att>0?'progress':'available'}
+const SN={mastered:'Mastered ⭐',locked:'Locked 🔒',progress:'In progress',available:'Available'},kn={calc:'Calculating the answer',method:'Choosing the correct method',missing:'Finding a missing step',spot:'Spotting an incorrect calculation'};
+/* ===== SESSIONS ===== */
+function diagQs(g){const dg=sh([1,2,3,4,5,6,7,8,9]),n=dg[0]*1000+dg[1]*100+dg[2]*10+dg[3],j=R(0,3),v=dg[j]*10**(3-j),o=a=>({hint:'',expl:`The answer is ${a}.`}),
+a1=g==4?R(120,480):g==5?R(1200,4800):R(12000,48000),a2=g==4?R(120,480):R(1200,4800),s1=g==4?R(500,900):g==5?R(5000,9000):R(50000,90000),s2=g==4?R(100,499):g==5?R(1000,4999):R(10000,49999),
+x=g==6?R(6,12):R(4,9),y=g==6?R(6,12):R(4,9),m1=g==4?R(12,25):g==5?R(23,48):R(35,75),m2=g==4?R(3,6):g==5?R(3,9):R(4,9),a0=R(2,9),sp=R(2,9)+g-4,u=R(2,5),f=g==6?3:2,hf=g==4?R(12,48):g==5?R(120,480):R(1200,4800);
+return[[MC(`In the number ${n}, what is the value of the digit ${dg[j]}?`,v,[dg[j],dg[j]*10,dg[j]*100,dg[j]*1000],o(v)),'Place value'],[NUM(`${a1} + ${a2} = ?`,a1+a2,o(a1+a2)),'Addition'],[NUM(`${s1} − ${s2} = ?`,s1-s2,o(s1-s2)),'Subtraction'],[NUM(`${x} × ${y} = ?`,x*y,o(x*y)),'Multiplication'],[NUM(`${m1} × ${m2} = ?`,m1*m2,o(m1*m2)),'Multiplication'],[NUM(`${a0}, ${a0+sp}, ${a0+2*sp}, ${a0+3*sp}, ?  What comes next?`,a0+4*sp,o(a0+4*sp)),'Number patterns'],[NUM(`${u}, ${u*f}, ${u*f*f}, ${u*f**3}, ?  What comes next?`,u*f**4,o(u*f**4)),'Number patterns'],[NUM(`What is half of ${hf*2}?`,hf,o(hf)),'Mental calculation']].map(([q,t])=>(q.tag=t,q.lv=0,q.kind='calc',q))}
+const h0=k=>k=='guided'&&ST.diag&&ST.diag.mode=='support';
+function mk(i,d,g,k,seen){let q,n=0;do{q=Q(i,d,g,k)}while(seen.has(q.q)&&++n<40);seen.add(q.q);return q}
+function build(kind,i){const g=ST.grade,md=ST.diag?ST.diag.mode:'standard',seen=new Set(),qs=[],
+P={guided:[md=='support'?8:6,md=='challenge'?[1,1,1,2,2,1,2,2]:[0,0,0,1,1,1,1,1],['calc','calc','method','calc','missing','calc','method','calc']],
+indep:[8,md=='support'?[0,1,1,1,1,1,2,1]:md=='challenge'?[1,1,2,2,1,2,2,2]:[1,1,1,2,1,2,1,2],['calc','calc','method','calc','missing','calc','spot','calc']],
+mastery:[10,[1,1,2,1,1,2,1,2,2,1],['calc','method','calc','missing','spot','calc','method','spot','calc','missing']]}[kind];
+for(let j=0;j<P[0];j++)qs.push(mk(i,P[1][j],g,P[2][j],seen));
+if(kind=='indep'){const m=IDS.filter(x=>x<i&&lv(x).mastered);if(m.length){const q=Q(m[R(0,m.length-1)],1,g,'calc');q.rev=true;qs[qs.length-1]=q}}return qs}
+function startS(kind,i){const qs=kind=='rev'?(()=>{const m=IDS.filter(x=>lv(x).mastered),seen=new Set();return[0,1,2,3,4,5,6,7].map(j=>{const q=mk(m[j%m.length],1+j%2,ST.grade,['calc','method','calc','spot'][j%4],seen);q.rev=true;return q})})():build(kind,i);
+ui.s={kind,i,qs,k:0,res:[],t:0,h:h0(kind),fb:null,sel:null,done:false};ui.scr='sess';draw()}
+function startDiag(){ui.s={kind:'diag',i:0,qs:diagQs(ST.grade).map(x=>x),k:0,res:[],t:0,h:false,fb:null,sel:null,done:false};ui.scr='sess';draw()}
+function dx(q,v){const m=q.mist&&q.mist[v];if(m)return[`Possible mistake: ${m}.`,m];if(q.opts)return['Possible mistake: a step in the method went off track. Use the hint and check each step.','method choice'];const n=+v,a=+q.ans;if(isNaN(n))return['Please type a number.','input'];
+if(S(n).length!=S(a).length&&(n*10==a||n/10==a))return['Possible place-value slip: check the number of digits and zeros.','place value'];if(Math.abs(n-a)<=2)return['So close! This may be a careless slip in the last step.','careless slip'];return[`I am not sure what went wrong, so here is a check question for you: ${q.hint}`,'method step']}
+function rec(q,ok,tag,h){const p=lv(q.lv);if(q.rev){p.rev.a++;if(ok)p.rev.c++}else{p.att++;ok?p.c++:p.w++;if(h)p.h++}if(!ok&&tag){const k=`Level ${q.lv}: ${tag}`;ST.err[k]=(ST.err[k]||0)+1}save()}
+function pk(v){if(!ui.s.done){ui.s.sel=v;draw()}}
+function hnt(){ui.s.h=true;draw()}
+function sub(){const s=ui.s,q=s.qs[s.k];if(s.done)return;const v=q.opts?s.sel:((document.getElementById('in')||{}).value||'').replace(/[,\s]/g,'');if(!v)return;
+const ok=v===q.ans,K=s.kind,[m,tag]=ok?['','']:dx(q,v);
+if(K=='diag'){s.res.push({q,ok});s.done=true;s.fb={n:1,msg:'Thanks! Let\'s keep going.'}}
+else if(K=='guided'&&!ok&&!s.t){s.t=1;s.h=true;s.sel=null;s.fb={ok:0,msg:`Not quite — let's look again. ${m} Use the hint and try once more!`}}
+else{const h=s.h&&K=='guided'||s.t;s.done=true;s.res.push({q,v,ok,m,tag,h});if(q.lv)rec(q,ok,tag,h);s.fb=K=='mastery'?{n:1,msg:'Answer saved. On to the next one!'}:{ok,msg:ok?'🎉 Correct! '+q.expl:`The answer is ${q.ans}. ${q.expl} ${m}`}}
+draw()}
+function nx(){const s=ui.s;s.k++;s.done=false;s.fb=null;s.sel=null;s.t=0;s.h=h0(s.kind);s.k>=s.qs.length?fin():draw()}
+function fin(){const s=ui.s,K=s.kind,n=s.res.length,c=s.res.filter(r=>r.ok).length,a=Math.round(100*c/n),i=s.i;
+if(K=='diag'){const w=[...new Set(s.res.filter(r=>!r.ok).map(r=>r.q.tag))];ST.diag={score:c,n,mode:a<50?'support':a>=80?'challenge':'standard',weak:w};save();ui.scr='diagres';return draw()}
+const p=i?lv(i):null,bad=s.res.filter(r=>!r.ok);let act='dash',msg;
+if(K=='guided'){p.max=Math.max(p.max,4);p.stage=4;if(a<50){act='reteach';msg='Great effort! Let\'s look at the trick again with a simpler explanation and example.'}else if(a<70){act='guided';msg='You are getting better! Let\'s try more guided practice.'}else{act='indep';msg='Brilliant progress! You are ready for independent practice.'}}
+else if(K=='indep'){if(a<50){act='reteach';msg='Great effort! Let\'s revisit the trick with a simpler explanation.'}else if(a<70){act='guided';msg='You are getting better! A little more guided practice will help.'}else if(a<80){act='indep';msg='You are almost there! Let\'s try another independent round.'}else{act='mastery';p.mU=true;p.max=Math.max(p.max,5);p.stage=5;msg='Excellent work! The Mastery Challenge is unlocked.'}}
+else if(K=='mastery'){if(a>=90&&n>=8){p.mastered=true;p.best=Math.max(p.best,a);p.mN=n;p.max=6;p.stage=6;act=i<5?'next':'dash';msg='Brilliant! You have mastered this trick!'}else{p.mU=false;p.stage=4;act='indep';msg='You are almost there! You need 90% to master this trick. Let\'s practise the parts below and come back stronger.'}}
+else msg=a>=80?'Wonderful! These tricks are staying fresh in your mind.':'Good effort! Revisit the level lessons to keep the tricks sharp.';
+if(act=='reteach'){p.re=true;p.stage=1}save();
+ui.r={K,i,n,c,a,act,msg,bad,areas:[...new Set(bad.map(r=>r.q.kind))].map(k=>kn[k]),tags:[...new Set(bad.map(r=>r.tag).filter(Boolean))],h:s.res.filter(r=>r.h).length};ui.scr='res';draw()}
+function go(a){const i=ui.r.i;if(a=='reteach')openL(i,1);else if(a=='next')openL(i+1,lv(i+1).stage);else if(a=='dash')home();else startS(a,i)}
+function openL(i,st){ui.scr='les';ui.i=i;lv(i).stage=st;save();draw()}
+function home(){ui.scr='dash';draw()}
+function adv(){const p=lv(ui.i);p.stage++;p.max=Math.max(p.max,p.stage);save();draw();scrollTo(0,0)}
+function tab(k){lv(ui.i).stage=k;save();draw()}
+function begin(){ui.nm=document.getElementById('nm').value.trim();if(!ui.nm||!ui.g){ui.err=1;return draw()}ST.name=ui.nm.slice(0,20);ST.grade=ui.g;save();startDiag()}
+function setG(g){ui.nm=document.getElementById('nm').value;ui.g=g;draw()}
+function reset(){ST=fresh();save();ui={scr:'welcome',g:0,nm:''};draw()}
+/* ===== VIEWS ===== */
+const topBar=()=>`<div class="bar"><div class="brand">Learn<span>with</span>Nitin</div>${ST.name&&ST.diag?'<button class="s" onclick="home()">🏠 Home</button>':''}</div>`;
+function welcomeV(){return`<div class="w">${topBar()}<div class="card"><h1>Vedic Maths Learning Adventure 🌟</h1><p class="big" style="color:var(--gold)">Learn. Practise. Master. Unlock!</p><p>Learn amazing maths tricks, understand why they work, and unlock the next level!</p>
+<p><b>What is your first name?</b></p><input id="nm" maxlength="20" placeholder="Type your name" value="${E(ui.nm)}"><p><b>Which grade are you in?</b></p>
+<div class="opts">${[4,5,6].map(g=>`<button class="${ui.g==g?'sel':''}" onclick="setG(${g})">Grade ${g}</button>`).join('')}</div>${ui.err?'<p class="fb no">Please enter your name and choose your grade.</p>':''}<button onclick="begin()">Let's start! →</button></div></div>`}
+function sessV(){const s=ui.s,q=s.qs[s.k],K=s.kind,ttl={diag:'Warm-up quiz (no pressure!)',guided:'Guided Practice',indep:'Independent Practice',mastery:'Mastery Challenge',rev:'Revision'}[K];
+return`<div class="w">${topBar()}<div class="card"><div class="bar"><b>${ttl}${s.i?' · Level '+s.i:''}</b><span class="chip">Question ${s.k+1} / ${s.qs.length}</span></div><div class="pb"><i style="width:${100*s.k/s.qs.length}%"></i></div>
+${q.rev?`<span class="chip">🔁 Revision from Level ${q.lv}</span>`:''}${K=='mastery'?'<p class="mut">Take your time — there is no timer.</p>':''}<p class="big">${q.q}</p>
+${q.opts?`<div class="opts">${q.opts.map(o=>`<button class="${s.sel===o?'sel':''}" ${s.done?'disabled':''} onclick="pk(this.dataset.v)" data-v="${E(o)}">${o}</button>`).join('')}</div>`:`<input id="in" inputmode="numeric" autocomplete="off" ${s.done?'disabled':''} placeholder="Type your answer" onkeydown="if(event.key=='Enter')sub()">`}
+${K=='guided'&&s.h&&!s.done?`<div class="ex">💡 <b>Hint:</b> ${q.hint}</div>`:''}${s.fb?`<div class="fb ${s.fb.n?'':s.fb.ok?'ok':'no'}">${s.fb.msg}</div>`:''}
+${K=='guided'&&!s.h&&!s.done?'<button class="s" onclick="hnt()">💡 Need a hint?</button>':''}${s.done?`<button onclick="nx()">${s.k+1>=s.qs.length?'Finish ✔':'Next →'}</button>`:'<button onclick="sub()">Check answer</button>'}</div></div>`}
+function diagresV(){const d=ST.diag,m={support:'You did well to try! We will add extra hints and a few more gentle practice questions to help you along.',standard:'Great effort! You have a solid base. We will use a balanced mix of questions.',challenge:'Wow, strong basics! You will get some extra-challenging practice questions.'}[d.mode];
+return`<div class="w">${topBar()}<div class="card"><h2>Hello, ${E(ST.name)}! 👋</h2><p class="big">Warm-up score: ${d.score} / ${d.n}</p><p>${m}</p>${d.weak&&d.weak.length?`<p class="mut">Skills to polish along the way: ${d.weak.join(', ')}.</p>`:''}<p class="mut">You will still learn every Vedic Maths trick, step by step.</p><button onclick="home()">Start my journey →</button></div></div>`}
+function lesV(){const i=ui.i,L=LV[i-1],p=lv(i),s=p.stage,g=ST.grade,T=['Discover','Learn','Watch','Guided','Practise','Mastery','Review'];let b='';
+if(s==0)b=`<h3>🔍 Discover</h3><p class="big">${L.d}</p><button onclick="adv()">Show me the trick →</button>`;
+if(s==1)b=`<h3>✨ ${L.n}</h3><p>${L.m}</p><p><b>What it does:</b> ${L.w}</p><p><b>When to use it:</b> ${L.u}</p><ol>${L.s.map(x=>`<li>${x}</li>`).join('')}</ol>${L.note?`<div class="ex">${L.note}</div>`:''}<div class="ex"><b>🤔 Why it works:</b> ${g==6?L.y[1]:L.y[0]}</div>${p.re?`<div class="ex"><b>🌱 A simpler way to see it</b><br>${L.z}</div>`:'<button class="s" onclick="lv(ui.i).re=true;save();draw()">🌱 Explain it more simply</button>'}<button onclick="adv()">Watch examples →</button>`;
+if(s==2)b=`<h3>👀 Watch and Understand</h3>${L.x.map(([h,st,a])=>`<div class="ex"><b>${h}</b><ol>${st.map(x=>`<li>${x}</li>`).join('')}</ol>Answer: <span class="h">${a}</span></div>`).join('')}<button onclick="adv()">Start guided practice →</button>`;
+if(s==3)b=`<h3>🤝 Guided Practice</h3><p>You will get hints, feedback and explanations. If you make a mistake, you get a hint first and a second try.</p>${stats(p)}<button onclick="startS('guided',${i})">Start guided practice</button>`;
+if(s==4)b=`<h3>✏️ Independent Practice</h3><p>Fresh questions, no hints. Score <b>80%</b> or more to unlock the Mastery Challenge.${i>1?' Some questions revisit earlier tricks!':''}</p>${stats(p)}<button onclick="startS('indep',${i})">Start practice</button>`;
+if(s==5)b=`<h3>🏆 Mastery Challenge</h3>${p.mastered?'<p class="fb ok">You have already mastered this trick! You can retake it any time.</p>':''}${p.mU||p.mastered?`<p>10 mixed questions: calculating, choosing methods, finding missing steps and spotting mistakes. Score <b>90%</b> or more to master the trick. No timer!</p><button onclick="startS('mastery',${i})">Start the challenge</button>`:'<p>🔒 Score 80% or more in Independent Practice to unlock this challenge.</p>'}`;
+if(s==6)b=`<h3>🎉 Review</h3>${stats(p)}<p>${p.mastered?`Mastery status: <b>Mastered ⭐</b> (best challenge score ${p.best}%).`:'Mastery status: <b>Not yet mastered</b>. Keep practising — you can do it!'}</p>${p.mastered&&i<5?`<button onclick="openL(${i+1},lv(${i+1}).stage)">Go to Level ${i+1} →</button>`:''}<button class="s" onclick="startS('indep',${i})">More practice</button>`;
+return`<div class="w">${topBar()}<div class="card"><span class="chip ${status(i)}">${SN[status(i)]}</span><h2>Level ${i}: ${L.t}</h2><div class="stages">${T.map((t,k)=>`<button class="${k==s?'':'s'}" ${(k>p.max&&k!=s)||(k==5&&!p.mU&&!p.mastered)?'disabled':''} onclick="tab(${k})">${'ABCDEFG'[k]}. ${t}</button>`).join('')}</div></div><div class="card">${b}</div></div>`}
+const stats=p=>`<div class="stats"><div><b>${p.att}</b>attempted</div><div><b>${p.c}</b>correct</div><div><b>${acc(p)}%</b>accuracy</div><div><b>${p.h}</b>hints used</div></div>`;
+function resV(){const r=ui.r,B={reteach:'Learn it again 🌱',guided:'More guided practice',indep:'Independent practice',mastery:'Take the Mastery Challenge 🏆',next:'Next level →',dash:'Back home'}[r.act];
+return`<div class="w">${topBar()}<div class="card"><h2>${r.K=='mastery'?'Mastery Challenge result':'Your result'}</h2><div class="stats"><div><b>${r.a}%</b>accuracy</div><div><b>${r.c} / ${r.n}</b>correct</div>${r.K=='guided'?`<div><b>${r.h}</b>hints/retries</div>`:''}</div><div class="pb"><i style="width:${r.a}%"></i></div>
+<p class="big">${r.msg}</p>${r.K=='mastery'?`<p>Status: <b>${lv(r.i).mastered?'Mastered ⭐':'Not mastered yet (need 90%)'}</b></p>`:''}
+${r.areas.length?`<div class="ex"><b>Areas to improve:</b> ${r.areas.join(', ')}.${r.tags.length?`<br>Possible slips: ${r.tags.join('; ')}.`:''}</div>`:'<p>🌟 No mistakes to fix!</p>'}
+<button onclick="go('${r.act}')">${B}</button>${r.act!='dash'?'<button class="s" onclick="home()">Home</button>':''}</div>
+${r.bad.length&&r.K!='guided'?`<div class="card"><h3>Let's review</h3>${r.bad.map(b=>`<div class="ex"><b>${b.q.q}</b><br>Your answer: ${E(b.v)} · Correct: <span class="h">${b.q.ans}</span><br>${b.q.expl}</div>`).join('')}</div>`:''}</div>`}
+function dashV(){const cur=IDS.find(i=>!lv(i).mastered),ms=IDS.filter(i=>lv(i).mastered),pc=Math.round(IDS.reduce((t,i)=>{const p=lv(i);return t+(p.mastered?100:Math.min(70,p.max*12))},0)/5),
+rv=IDS.filter(i=>{const p=lv(i);return(p.att>=5&&acc(p)<70)||(p.rev.a>=3&&p.rev.c/p.rev.a<.6)}).map(i=>`Level ${i}: ${LV[i-1].n}`),er=Object.entries(ST.err).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]);
+return`<div class="w">${topBar()}<div class="card"><h2>Hi ${E(ST.name)}! 👋 <span class="chip">Grade ${ST.grade}</span></h2><div class="bar"><span>Current level: <b>${cur?'Level '+cur:'All five mastered! 🏆'}</b></span><b>${pc}% complete</b></div><div class="pb"><i style="width:${pc}%"></i></div>
+<div class="stats"><div><b>${ms.length}/5</b>mastered</div><div><b>${IDS.filter(i=>lv(i).max>=3).length}</b>lessons completed</div><div><b>${IDS.filter(i=>status(i)=='locked').length}</b>locked</div></div></div>
+<h3>🗺️ Your learning path</h3>${IDS.map(i=>{const s=status(i),L=LV[i-1],p=lv(i);return`<div class="card node ${s=='locked'?'locked':''}"><div class="ic">${s=='locked'?'🔒':L.ic}</div><div style="flex:1"><span class="chip ${s}">${SN[s]}</span><div><b>Level ${i}: ${L.t}</b></div><div class="mut" style="font-size:14px">${L.n}${p.att?` · accuracy ${acc(p)}%`:''}</div></div><button ${s=='locked'?'disabled':''} onclick="openL(${i},lv(${i}).stage)">${s=='mastered'?'Review':s=='progress'?'Continue':'Start'}</button></div>`}).join('')}
+<div class="card"><h3>🔁 Revision</h3><p>${ms.length?`Keep mastered tricks fresh: ${ms.map(i=>'Level '+i).join(', ')}.`:'Master a level to unlock revision practice.'}</p><button ${ms.length?'':'disabled'} onclick="startS('rev',0)">Practise earlier tricks</button></div>
+<div class="card"><h3>📌 Areas needing revision</h3>${rv.length||er.length?`<ul>${rv.map(x=>`<li>${x} (accuracy below target)</li>`).join('')}${er.map(x=>`<li>Possible slip — ${x}</li>`).join('')}</ul>`:'<p class="mut">Nothing yet — keep going!</p>'}</div>
+<button class="s" onclick="ui.mo=1;draw()">Reset progress</button></div>`}
+function draw(){const v={welcome:welcomeV,sess:sessV,diagres:diagresV,les:lesV,res:resV,dash:dashV}[ui.scr]();
+document.getElementById('app').innerHTML=v+(ui.mo?`<div class="mo"><div class="card"><h3>Reset all progress?</h3><p>This will erase ${E(ST.name)}'s name, grade, scores and unlocked levels. This cannot be undone.</p><button onclick="ui.mo=0;reset()">Yes, reset</button><button class="s" onclick="ui.mo=0;draw()">Cancel</button></div></div>`:'')}
+if(ST.name&&ST.grade){if(ST.diag)ui.scr='dash';else{startDiag();}}else draw();
+if(ui.scr=='dash')draw();
+</script></body></html>
