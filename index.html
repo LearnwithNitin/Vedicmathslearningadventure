@@ -1,4 +1,6 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="en"><head>
+<script>/* GoatCounter event helper */function gcEvent(p,t){try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:p,title:t||p,event:true})}catch(e){}}</script>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LearnwithNitin – Vedic Maths Learning Adventure</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -123,9 +125,9 @@ indep:[8,md=='support'?[0,1,1,1,1,1,2,1]:md=='challenge'?[1,1,2,2,1,2,2,2]:[1,1,
 mastery:[10,[1,1,2,1,1,2,1,2,2,1],['calc','method','calc','missing','spot','calc','method','spot','calc','missing']]}[kind];
 for(let j=0;j<P[0];j++)qs.push(mk(i,P[1][j],g,P[2][j],seen));
 if(kind=='indep'){const m=IDS.filter(x=>x<i&&lv(x).mastered);if(m.length){const q=Q(m[R(0,m.length-1)],1,g,'calc');q.rev=true;qs[qs.length-1]=q}}return qs}
-function startS(kind,i){const qs=kind=='rev'?(()=>{const m=IDS.filter(x=>lv(x).mastered),seen=new Set();return[0,1,2,3,4,5,6,7].map(j=>{const q=mk(m[j%m.length],1+j%2,ST.grade,['calc','method','calc','spot'][j%4],seen);q.rev=true;return q})})():build(kind,i);
+function startS(kind,i){gcEvent('vedic-adventure-started','Vedic Adventure session started');const qs=kind=='rev'?(()=>{const m=IDS.filter(x=>lv(x).mastered),seen=new Set();return[0,1,2,3,4,5,6,7].map(j=>{const q=mk(m[j%m.length],1+j%2,ST.grade,['calc','method','calc','spot'][j%4],seen);q.rev=true;return q})})():build(kind,i);
 ui.s={kind,i,qs,k:0,res:[],t:0,h:h0(kind),fb:null,sel:null,done:false};ui.scr='sess';draw()}
-function startDiag(){ui.s={kind:'diag',i:0,qs:diagQs(ST.grade).map(x=>x),k:0,res:[],t:0,h:false,fb:null,sel:null,done:false};ui.scr='sess';draw()}
+function startDiag(){gcEvent('vedic-adventure-diagnostic-started','Vedic Adventure diagnostic started');ui.s={kind:'diag',i:0,qs:diagQs(ST.grade).map(x=>x),k:0,res:[],t:0,h:false,fb:null,sel:null,done:false};ui.scr='sess';draw()}
 function dx(q,v){const m=q.mist&&q.mist[v];if(m)return[`Possible mistake: ${m}.`,m];if(q.opts)return['Possible mistake: a step in the method went off track. Use the hint and check each step.','method choice'];const n=+v,a=+q.ans;if(isNaN(n))return['Please type a number.','input'];
 if(S(n).length!=S(a).length&&(n*10==a||n/10==a))return['Possible place-value slip: check the number of digits and zeros.','place value'];if(Math.abs(n-a)<=2)return['So close! This may be a careless slip in the last step.','careless slip'];return[`I am not sure what went wrong, so here is a check question for you: ${q.hint}`,'method step']}
 function rec(q,ok,tag,h){const p=lv(q.lv);if(q.rev){p.rev.a++;if(ok)p.rev.c++}else{p.att++;ok?p.c++:p.w++;if(h)p.h++}if(!ok&&tag){const k=`Level ${q.lv}: ${tag}`;ST.err[k]=(ST.err[k]||0)+1}save()}
@@ -138,7 +140,7 @@ else if(K=='guided'&&!ok&&!s.t){s.t=1;s.h=true;s.sel=null;s.fb={ok:0,msg:`Not qu
 else{const h=s.h&&K=='guided'||s.t;s.done=true;s.res.push({q,v,ok,m,tag,h});if(q.lv)rec(q,ok,tag,h);s.fb=K=='mastery'?{n:1,msg:'Answer saved. On to the next one!'}:{ok,msg:ok?'🎉 Correct! '+q.expl:`The answer is ${q.ans}. ${q.expl} ${m}`}}
 draw()}
 function nx(){const s=ui.s;s.k++;s.done=false;s.fb=null;s.sel=null;s.t=0;s.h=h0(s.kind);s.k>=s.qs.length?fin():draw()}
-function fin(){const s=ui.s,K=s.kind,n=s.res.length,c=s.res.filter(r=>r.ok).length,a=Math.round(100*c/n),i=s.i;
+function fin(){gcEvent('vedic-adventure-completed','Vedic Adventure session completed');const s=ui.s,K=s.kind,n=s.res.length,c=s.res.filter(r=>r.ok).length,a=Math.round(100*c/n),i=s.i;
 if(K=='diag'){const w=[...new Set(s.res.filter(r=>!r.ok).map(r=>r.q.tag))];ST.diag={score:c,n,mode:a<50?'support':a>=80?'challenge':'standard',weak:w};save();ui.scr='diagres';return draw()}
 const p=i?lv(i):null,bad=s.res.filter(r=>!r.ok);let act='dash',msg;
 if(K=='guided'){p.max=Math.max(p.max,4);p.stage=4;if(a<50){act='reteach';msg='Great effort! Let\'s look at the trick again with a simpler explanation and example.'}else if(a<70){act='guided';msg='You are getting better! Let\'s try more guided practice.'}else{act='indep';msg='Brilliant progress! You are ready for independent practice.'}}
@@ -196,4 +198,6 @@ function draw(){const v={welcome:welcomeV,sess:sessV,diagres:diagresV,les:lesV,r
 document.getElementById('app').innerHTML=v+(ui.mo?`<div class="mo"><div class="card"><h3>Reset all progress?</h3><p>This will erase ${E(ST.name)}'s name, grade, scores and unlocked levels. This cannot be undone.</p><button onclick="ui.mo=0;reset()">Yes, reset</button><button class="s" onclick="ui.mo=0;draw()">Cancel</button></div></div>`:'')}
 if(ST.name&&ST.grade){if(ST.diag)ui.scr='dash';else{startDiag();}}else draw();
 if(ui.scr=='dash')draw();
-</script></body></html>
+</script><script data-goatcounter="https://learnwithnitin.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body></html>
